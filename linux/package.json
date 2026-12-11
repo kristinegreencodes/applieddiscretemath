@@ -1,0 +1,53 @@
+{
+  "name": "discrete-ops",
+  "productName": "Discrete Ops",
+  "version": "1.0.0",
+  "description": "Mimo-style Applied Discrete Mathematics study app with text-to-speech",
+  "author": {
+    "name": "Kristine Green",
+    "email": "kristinegreencodes@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/kristinegreencodes/applieddiscretemath",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "copy-web": "rm -rf www && cp -r ../app/src/main/assets/www www",
+    "start": "npm run copy-web && electron .",
+    "dist": "npm run copy-web && electron-builder --linux AppImage deb --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.kristinegreen.discreteops",
+    "productName": "Discrete Ops",
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "build/icon.png",
+      "artifactName": "DiscreteOps-${version}.${ext}",
+      "synopsis": "Applied Discrete Mathematics study app",
+      "executableName": "discrete-ops"
+    },
+    "deb": {
+      "recommends": [
+        "speech-dispatcher",
+        "espeak-ng"
+      ]
+    },
+    "publish": null
+  }
+}

@@ -43,7 +43,7 @@ const SAY = [
   [/A̅/g, ' A complement '], [/B̅/g, ' B complement '], [/x̄/g, ' not x '], [/\)̅/g, ') complement '], [/[₀-₉]/g, c => ' ' + (c.charCodeAt(0) - 8320)], [/ₙ/g, ' n '], [/ₘ/g, ' m '],
   [/\bmod\b/g, ' mod '], [/\bgcd\b/g, ' G C D of '], [/\blcm\b/g, ' L C M of '], [/\bXOR\b/g, ' x or '], [/\bACL\b/g, ' A C L '], [/\bRSA\b/g, ' R S A '], [/\bMFA\b/g, ' M F A '],
   [/\bOSPF\b/g, ' O S P F '], [/\bBFS\b/g, ' B F S '], [/\bDFS\b/g, ' D F S '], [/\bDAC\b/g, ' dack '], [/\bMAC\b/g, ' mack '], [/\bRBAC\b/g, ' R back '], [/\bABAC\b/g, ' A back '],
-  [/(\d)!/g, '$1 factorial'], [/\bn!/g, 'n factorial'], [/\//g, ' over '], [/[★⚡🔥]/g, ''], [/\s+/g, ' '],
+  [/(\d)!(?=[\s?.,)/]|$)/g, '$1 factorial'], [/\bn!/g, 'n factorial'], [/\//g, ' over '], [/[★⚡🔥]/g, ''], [/\s+/g, ' '],
 ];
 function speechText(s) { let t = String(s); for (const [re, rep] of SAY) t = t.replace(re, rep); return t.trim(); }
 window.__say = speechText;
@@ -329,7 +329,7 @@ const TOOLS = {
   pw() {
     app.innerHTML = `${back}<h1 class="page">Password strength</h1><div class="panel"><div class="two"><div><label>Length (n)</label><input type="number" id="n" value="12" min="1"></div><div><label>Guesses per second</label><input type="number" id="g" value="10000000000"></div></div>
       <label>Character set (c)</label><select id="c"><option value="10">Digits only (10)</option><option value="26">Lowercase (26)</option><option value="52">Upper + lower (52)</option><option value="62" selected>Letters + digits (62)</option><option value="95">All printable ASCII (95)</option></select>
-      <label>…or test a password (stays on your phone)</label><input type="text" id="p" placeholder="Type a sample password" autocapitalize="off" spellcheck="false"><div class="out" id="o"></div></div>`;
+      <label>…or test a password (stays on this device)</label><input type="text" id="p" placeholder="Type a sample password" autocapitalize="off" spellcheck="false"><div class="out" id="o"></div></div>`;
     const upd = () => {
       let n = Math.max(1, +$('#n').value || 1), c = +$('#c').value; const g = Math.max(1, +$('#g').value || 1), p = $('#p').value;
       if (p) { n = p.length; c = (/[a-z]/.test(p) ? 26 : 0) + (/[A-Z]/.test(p) ? 26 : 0) + (/\d/.test(p) ? 10 : 0) + (/[^A-Za-z0-9]/.test(p) ? 33 : 0); }
@@ -416,7 +416,8 @@ function renderSettings() {
   let voices = [];
   try { if (window.AndroidTTS) voices = JSON.parse(AndroidTTS.voices()); } catch (e) {}
   app.innerHTML = `<h1 class="page">Settings</h1>
-   <div class="panel"><h3>🔊 Text to speech</h3><p>Uses your phone's default text-to-speech engine. Lessons and questions are read aloud automatically; tap 🔊 on any card to replay or stop.</p>
+   <div class="panel"><h3>🔊 Text to speech</h3><p>Uses ${window.DESKTOP ? "your computer's speech system" : "your phone's default text-to-speech engine"}. Lessons and questions are read aloud automatically; tap 🔊 on any card to replay or stop.</p>
+    ${window.DESKTOP && !window.AndroidTTS ? '<p style="color:var(--gold)">No speech engine found. On Ubuntu or Mint, run: sudo apt install speech-dispatcher espeak-ng, then restart the app.</p>' : ''}
     <div class="switch"><span>Auto-read cards</span><input type="checkbox" id="ar" ${S.set.autoRead ? 'checked' : ''}></div>
     <label>Speech speed: <b id="rv">${S.set.rate.toFixed(1)}×</b></label><input type="range" id="rate" min="0.5" max="2" step="0.1" value="${S.set.rate}" style="width:100%">
     ${voices.length ? `<label>Voice</label><select id="voice"><option value="">Phone default</option>${voices.map(v => `<option ${v === S.set.voice ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>` : ''}
@@ -436,5 +437,6 @@ function renderSettings() {
   };
 }
 
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && window.handleBack) window.handleBack(); });
 render();
 })();

@@ -16,4 +16,9 @@ A Mimo-style Android study app for WGU **Applied Discrete Mathematics**, with bu
 - XP, streaks and progress saved on the phone
 
 ## Download
-Every push to `main` builds the APK with GitHub Actions. Get **DiscreteOps.apk** from the latest [Release](../../releases/latest).
+**Linux PC:** download `DiscreteOps-1.0.0.AppImage` (any distro: `chmod +x` it, then double-click) or `DiscreteOps-1.0.0.deb` (Ubuntu/Mint/Debian: `sudo apt install ./DiscreteOps-1.0.0.deb`). Text to speech uses speech-dispatcher or espeak-ng (`sudo apt install speech-dispatcher espeak-ng`).
+
+**Android:** Every push to `main` builds the APK with GitHub Actions. Get **DiscreteOps.apk** from the latest [Release](../../releases/latest).
+
+## Linux app
+The `linux/` folder wraps the same lessons in Electron. `cd linux && npm install && npm start` runs it; `npm run dist` builds the AppImage and .deb.

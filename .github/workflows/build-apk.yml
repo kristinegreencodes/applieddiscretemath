@@ -37,6 +37,33 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Discrete Ops v1.0.${{ github.run_number }}
-          body: "Download **DiscreteOps.apk** below and open it on your phone to install."
+          body: "Android: download **DiscreteOps.apk**. Linux PC: download the **.AppImage** (any distro) or the **.deb** (Ubuntu, Mint, Debian)."
           files: out/DiscreteOps.apk
           make_latest: true
+
+  linux:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Linux app (AppImage + deb)
+        working-directory: linux
+        run: |
+          npm install
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiscreteOps-linux
+          path: |
+            linux/dist/*.AppImage
+            linux/dist/*.deb
+      - name: Add Linux files to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: |
+            linux/dist/*.AppImage
+            linux/dist/*.deb
